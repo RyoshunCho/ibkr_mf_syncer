@@ -2,8 +2,8 @@ import pandas as pd
 from bs4 import BeautifulSoup
 
 def login(page, mf_id, mf_pass):
-    MF_EMAIL_SIGN_IN_URL="https://id.moneyforward.com/sign_in/email"
-    page.goto(MF_EMAIL_SIGN_IN_URL) 
+    MF_EMAIL_SIGN_IN_URL="https://id.moneyforward.com/sign_in"
+    page.goto(MF_EMAIL_SIGN_IN_URL, timeout=120000)
     # Fill in the email field
     page.fill('#mfid_user\\[email\\]', mf_id)
     # Click the submit button
@@ -14,15 +14,19 @@ def login(page, mf_id, mf_pass):
     page.fill('#mfid_user\\[password\\]', mf_pass) 
     # Click the submit (sign in) button
     page.click('#submitto')
+    # Possible 2FA
+    page.fill('#email_otp', input("Enter 2FA code: ")) 
+    page.click('#submitto')
     # Wait for navigation (optional, depending on the page)
-    page.wait_for_load_state('networkidle')
+    # page.wait_for_load_state('networkidle')
     # Go to the MoneyForward Sign In page
     MF_SIGN_IN_URL="https://moneyforward.com/sign_in/"
     page.goto(MF_SIGN_IN_URL)
     # Wait for navigation (optional, depending on the page)
     page.wait_for_load_state('networkidle')
     # Click the submit (Use this account) button
-    page.click('#submitto')
+    page.get_by_text("現在のアカウント").click()
+    page.wait_for_load_state('networkidle', timeout=120000)
     # retuen the page instance
     return page
 
@@ -243,13 +247,22 @@ def reflect_to_mf_equity(page, ib_open_position):
     df_to_add = merged_df[(merged_df['Action'] == 'ADD')]
     for index, row in df_to_add.iterrows():
         asset_name_to_input = row['symbol'] + "|" + str(row['position'])
-        if row['currency'] == 'JPY':
-            asset_type_to_input = '14' #'14':国内株（日本株）
-        elif row['currency'] == 'USD':
-            asset_type_to_input = '15' #'15':米国株
-        elif row['currency'] == 'CNY' or row['currency'] == 'HKD':
-            asset_type_to_input = '16' #'16':中国株
+        if row['assetCategory'] == "STK":
+            if row['currency'] == 'JPY':
+                asset_type_to_input = '14' #'14':国内株（日本株）
+            elif row['currency'] == 'USD':
+                asset_type_to_input = '15' #'15':米国株
+            elif row['currency'] == 'CNY' or row['currency'] == 'HKD':
+                asset_type_to_input = '16' #'16':中国株
+            else:
+                asset_type_to_input = '55' #'55':外国株
+        elif row['assetCategory'] == "FUND":
+            if row['currency'] == 'JPY':
+                asset_type_to_input = '12' #'12':投資信託
+            else:
+                asset_type_to_input = '52' #'52':外国投資信託
         else:
-            asset_type_to_input = '55' #'55':その他外国株
+            print("Not supported assetCategory: " + row['assetCategory'])
+            continue
         create_asset_in_mf(page, asset_type_to_input, asset_name_to_input, int(row['positionValue_JPY']), int(row['costBasisMoney_JPY']))
     return True

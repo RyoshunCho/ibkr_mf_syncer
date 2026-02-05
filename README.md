@@ -6,7 +6,7 @@ IBKR MF Syncer is a Python script that synchronizes a stock portfolio from [Inte
 IBKR MF Syncerは、[Interactive Brokers (IBKR)](https://www.interactivebrokers.com/)の株式のポートフォリオを[MoneyForward ME](https://moneyforward.com/)に同期するPythonスクリプトです。このスクリプトは、IBKRから[Flex Queries](https://www.interactivebrokers.com/en/software/singlefunds/topics/flexqueries.htm#:~:text=Flex%20Queries%20let%20you%20specify,want%20to%20view%20your%20report.)で生成されたxml形式のレポートを取得し、その情報をMoneyForward MEに反映します。
 
 ## 制約
-- Cash残高と現物株式のみに対応しています。他の商品（債権、投信、先物、CFD、オプション等）には（まだ）対応していません。※手伝ってくれる方募集中です。
+- Cash残高、現物株式と投信のみに対応しています。他の商品（債権、先物、CFD、オプション等）には（まだ）対応していません。※手伝ってくれる方募集中です。
 - yahoo finance から取得した為替情報を使用して円換算をしているが、あまり正確ではなく、参考程度に。
 - Interactive Brokers (IBKR)のFlex web serviceのTokenはいつまでも有効ではないです。有効期間が1年間です。失効したら新に設定が必要です。ご注意を。
 

@@ -16,9 +16,10 @@ def main():
     IB_FLEX_TOKEN = config.get('ibkr_flex_query', 'token')
     IB_FLEX_QUERY_FOR_MF_ID = config.get('ibkr_flex_query', 'query_id')
     # ---GET IB FLEX REPORT---
-    ib_cash_report = ibflex.get_ib_flex_report(IB_FLEX_TOKEN, IB_FLEX_QUERY_FOR_MF_ID, 'CashReport')
+    report_root = ibflex.query_ib_flex_report(IB_FLEX_TOKEN, IB_FLEX_QUERY_FOR_MF_ID)
+    ib_cash_report = ibflex.get_ib_flex_report(report_root, 'CashReport')
     ib_cash_report = utils.add_value_jpy(ib_cash_report, 'endingCash', 'endingCash_JPY') # 現金残高を日本円に変換
-    ib_open_position = ibflex.get_ib_flex_report(IB_FLEX_TOKEN, IB_FLEX_QUERY_FOR_MF_ID, 'OpenPositions')
+    ib_open_position = ibflex.get_ib_flex_report(report_root, 'OpenPositions')
     ib_open_position = utils.add_value_jpy(ib_open_position, 'costBasisMoney', 'costBasisMoney_JPY') # 取得金額を日本円に変換
     ib_open_position = utils.add_value_jpy(ib_open_position, 'positionValue', 'positionValue_JPY') # 現在価値を日本円に変換
     with sync_playwright() as playwright:
@@ -26,7 +27,7 @@ def main():
         browser = playwright.chromium.launch(headless=True)
         context = browser.new_context(
             #Change user agent 以下のようにuser_agentを偽造しないと、MoneyForwardのログイン画面が表示されないため。
-            user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.169 Safari/537.36"
+            user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
         )
         page = context.new_page()
         # Handle dialog (popup)　表示されるダイアログを自動的に承認（OKボタンを押す）する。
